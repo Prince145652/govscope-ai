@@ -27,12 +27,15 @@ The GovScope Gno realm has been deployed, activated, and verified read-only on O
 
 - **Realm Package Path:** `gno.land/r/nym-sealedvote001/govscope/v0`
 - **Chain ID:** `onyx-1`
-- **RPC Endpoint:** `https://gnoland-testnet-rpc.itrocket.net:443`
+- **GnoWeb URL (`onyx-1`, `sandbox_demo`):** https://onyx.testnets.gno.land/r/nym-sealedvote001/govscope/v0
+- **GnoWeb Delegates URL (`onyx-1`):** https://onyx.testnets.gno.land/r/nym-sealedvote001/govscope/v0:delegates
+- **Primary RPC Endpoint:** `https://rpc.onyx.testnets.gno.land:443`
+- **Additional Verified RPC Endpoint:** `https://gnoland-testnet-rpc.itrocket.net:443`
 - **Creator / Owner:** `g1gl3gv60jp0gh3t2jsr3r982h8hl3f48cww2xkw`
 - **Deployment Block Height:** `1882170`
 - **Transaction Hash:** `DEE2D6D5AEDA843F49B6E9C8946C3708311ACB8B0683D16EFD477DF82E6E2E23`
 - **Gas Wanted / Gas Used:** `150000000` / `121538358`
-- **Verified Live `GetDAOInfoJSON()` State:** `initialized: true`, `votingPowerMode: "one_address_one_vote"`, `dataMode: "sandbox_demo"`, `allowOpenProposals: false`, `proposalCount: 0`
+- **Verified Live State (`sandbox_demo`):** `initialized: true`, `votingPowerMode: "one_address_one_vote"`, `dataMode: "sandbox_demo"`, `allowOpenProposals: false`, `proposalCount: 0`, `delegateCount: 0`, `verifiedDelegateCount: 0` (current proposal and delegate counts are zero; none are active on-chain).
 - **Read-Only Query Endpoints:** ABCI `vm/qeval` (`GetDAOInfoJSON()`, `ListProposalsJSON`, `ListDelegatesJSON`, `GetProposalJSON`) and `vm/qrender` (`""`, `"delegates"`).
 
 ---
