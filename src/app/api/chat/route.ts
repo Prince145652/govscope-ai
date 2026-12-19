@@ -13,6 +13,7 @@ import {
 import { requiredEnv } from "@/lib/env";
 import { storeTurn } from "@/lib/history";
 import { resolveRequestedModel } from "@/lib/models";
+import { classifyOpenUIGatewayError, formatOpenUIGatewayError } from "@/lib/openui-errors";
 import { ownsThread } from "@/lib/openui";
 import { GOVSCOPE_INSTRUCTIONS } from "@/lib/prompts";
 import { appTools } from "@/lib/tools";
@@ -21,6 +22,7 @@ import { appTools } from "@/lib/tools";
 const { promptOptions, ...library } = librarySpec;
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 function getOpenAIClient() {
   const apiKey = requiredEnv("THESYS_API_KEY");
@@ -58,8 +60,8 @@ export async function POST(req: Request) {
   try {
     openai = getOpenAIClient();
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return Response.json({ error: { message } }, { status: 500 });
+    const info = classifyOpenUIGatewayError(error);
+    return Response.json({ error: info }, { status: 500 });
   }
 
   try {
@@ -67,9 +69,9 @@ export async function POST(req: Request) {
       return Response.json({ error: { message: "Thread not found" } }, { status: 404 });
     }
   } catch (error) {
-    const status = (error as { status?: number }).status ?? 500;
-    const message = error instanceof Error ? error.message : String(error);
-    return Response.json({ error: { message } }, { status });
+    const info = classifyOpenUIGatewayError(error);
+    const status = info.status ?? 500;
+    return Response.json({ error: info }, { status });
   }
 
   const modelMessages = await convertToModelMessages(messages);
@@ -109,7 +111,7 @@ export async function POST(req: Request) {
     // Show Gateway refusals in the chat, such as a paid model with no credits.
     stream: toUIMessageStream({
       stream: result.stream,
-      onError: (error) => (error instanceof Error ? error.message : String(error)),
+      onError: (error) => formatOpenUIGatewayError(error),
     }),
   });
 }

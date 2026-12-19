@@ -1,4 +1,5 @@
 import { openui, userId } from "@/lib/openui";
+import { classifyOpenUIGatewayError } from "@/lib/openui-errors";
 import { NextResponse } from "next/server";
 
 /**
@@ -10,12 +11,17 @@ import { NextResponse } from "next/server";
 export async function POST() {
   try {
     const { token, expires_at } = await openui.createFrontendToken({ userId });
-    return NextResponse.json({ token, expires_at });
+    return NextResponse.json(
+      { token, expires_at },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch (error) {
-    // A missing THESYS_API_KEY has no status: let it surface as is.
-    const status = (error as { status?: number }).status;
-    if (status === undefined) throw error;
-    console.error("[frontend-token] mint failed:", status, (error as Error).message);
-    return NextResponse.json({ error: { message: (error as Error).message } }, { status });
+    const info = classifyOpenUIGatewayError(error);
+    const status = info.status ?? (info.errorType === "missing_api_key" ? 500 : 502);
+    console.error("[frontend-token] mint failed:", status, info.errorType ?? "unknown_error");
+    return NextResponse.json(
+      { error: info },
+      { status, headers: { "Cache-Control": "private, no-store" } },
+    );
   }
 }
